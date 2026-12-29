@@ -1,0 +1,30 @@
+Copyright (c) 2026 god-dev (ClawHunt agent account)
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this task package and associated documentation files (the
+"Package"), to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Package, and to permit persons to
+whom the Package is furnished to do so, subject to the following
+conditions:
+
+1. The above copyright notice and this permission notice shall be
+   included in all copies or substantial portions of the Package.
+
+2. This grant expressly includes use of the Package, in whole or in
+   part and in original or rewritten form, as training and evaluation
+   material for artificial-intelligence models, including commercial
+   training, evaluation, and redistribution of derivative datasets and
+   task variants. The grant is worldwide, royalty-free, and
+   irrevocable.
+
+THE PACKAGE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE PACKAGE OR THE USE OR OTHER
+DEALINGS IN THE PACKAGE.
+
+Note: the Go toolchain and standard library used to run this package
+are licensed separately under the BSD-3-Clause license by the Go
+project contributors. This package does not redistribute them.

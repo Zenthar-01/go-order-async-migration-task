@@ -1,0 +1,128 @@
+Environment:
+go version go1.23.4 linux/amd64
+Linux 7.0.0-58-generic
+Verifier runs with -race (CGO and C compiler available).
+
+$ ./verifier/run-verifier.sh solution  (exit 0)
+--- PASS: TestVerifyValidationRejectsBadInput (0.00s)
+--- PASS: TestVerifyGetUnknownOrder (0.00s)
+--- PASS: TestVerifyCancelUnknownOrderFails (0.00s)
+--- PASS: TestVerifyCreateDoesNotCallDownstreamSynchronously (0.00s)
+--- PASS: TestVerifyProcessPendingConfirmsOrder (0.00s)
+--- PASS: TestVerifyDownstreamOutageDoesNotBlockCreate (0.00s)
+--- PASS: TestVerifyRetryAfterRecoveryConfirmsOnce (0.00s)
+--- PASS: TestVerifyPendingEventsInCreationOrder (0.00s)
+--- PASS: TestVerifyProcessPendingIdempotentWhenEmpty (0.00s)
+--- PASS: TestVerifyDuplicateCreateIsIdempotent (0.00s)
+--- PASS: TestVerifyDuplicateCreateWithDifferentParamsConflicts (0.00s)
+--- PASS: TestVerifyDuplicateDeliveryIsIdempotent (0.00s)
+--- PASS: TestVerifyCancelConfirmedOrderReleasesOnce (0.00s)
+--- PASS: TestVerifyDuplicateCancelIsIdempotent (0.00s)
+--- PASS: TestVerifyCancelBeforeProcessingNetsZero (0.00s)
+--- PASS: TestVerifyOutOfOrderDeliveryStillConsistent (0.00s)
+--- PASS: TestVerifyPoisonMessageDeadLettersAndFailsOrder (0.00s)
+--- PASS: TestVerifyPoisonMessageDoesNotBlockOtherOrders (0.00s)
+--- PASS: TestVerifyReleaseFailureRetries (0.00s)
+--- PASS: TestVerifyHandleEventUnknownOrderFails (0.00s)
+--- PASS: TestVerifyFailedOrderCannotBeCancelled (0.00s)
+--- PASS: TestVerifyManyOrdersAllConfirmExactlyOnce (0.00s)
+--- PASS: TestVerifyConcurrentCreatesAndProcessing (0.00s)
+--- PASS: TestVerifyOrderFieldsPreserved (0.00s)
+--- PASS: TestVerifyLateCreateReplayAfterCancelDoesNotResurrect (0.00s)
+--- PASS: TestVerifyDuplicateCancelDeliveryIsIdempotent (0.00s)
+--- PASS: TestVerifyDuplicateCreateAfterTerminalStates (0.00s)
+--- PASS: TestVerifyCancelPoisonDeadLetters (0.00s)
+--- PASS: TestVerifyUnknownEventTypeFails (0.00s)
+--- PASS: TestVerifyProcessPendingCountsOnlyNewlyApplied (0.00s)
+--- PASS: TestVerifyConcurrentMixedOperations (0.00s)
+--- PASS: TestVerifySlowDownstreamDoesNotBlockCreate (0.00s)
+--- PASS: TestVerifyInFlightDuplicateDoesNotDoubleReserve (0.50s)
+--- PASS: TestVerifyBufferedCancelReleaseAttemptsExactlyThree (0.00s)
+PASS
+ok  	ordersvc	1.530s
+RESULT target=solution pass=34 fail=0 race=-race
+
+$ ./verifier/run-verifier.sh workspace  (exit 1)
+--- PASS: TestVerifyValidationRejectsBadInput (0.00s)
+--- PASS: TestVerifyGetUnknownOrder (0.00s)
+--- PASS: TestVerifyCancelUnknownOrderFails (0.00s)
+--- FAIL: TestVerifyCreateDoesNotCallDownstreamSynchronously (0.00s)
+--- FAIL: TestVerifyProcessPendingConfirmsOrder (0.00s)
+--- FAIL: TestVerifyDownstreamOutageDoesNotBlockCreate (0.00s)
+--- FAIL: TestVerifyRetryAfterRecoveryConfirmsOnce (0.00s)
+--- FAIL: TestVerifyPendingEventsInCreationOrder (0.00s)
+--- PASS: TestVerifyProcessPendingIdempotentWhenEmpty (0.00s)
+--- FAIL: TestVerifyDuplicateCreateIsIdempotent (0.00s)
+--- FAIL: TestVerifyDuplicateCreateWithDifferentParamsConflicts (0.00s)
+--- FAIL: TestVerifyDuplicateDeliveryIsIdempotent (0.00s)
+--- FAIL: TestVerifyCancelConfirmedOrderReleasesOnce (0.00s)
+--- FAIL: TestVerifyDuplicateCancelIsIdempotent (0.00s)
+--- FAIL: TestVerifyCancelBeforeProcessingNetsZero (0.00s)
+--- FAIL: TestVerifyOutOfOrderDeliveryStillConsistent (0.00s)
+--- FAIL: TestVerifyPoisonMessageDeadLettersAndFailsOrder (0.00s)
+--- FAIL: TestVerifyPoisonMessageDoesNotBlockOtherOrders (0.00s)
+--- FAIL: TestVerifyReleaseFailureRetries (0.00s)
+--- FAIL: TestVerifyHandleEventUnknownOrderFails (0.00s)
+--- FAIL: TestVerifyFailedOrderCannotBeCancelled (0.00s)
+--- FAIL: TestVerifyManyOrdersAllConfirmExactlyOnce (0.00s)
+--- PASS: TestVerifyConcurrentCreatesAndProcessing (0.00s)
+--- PASS: TestVerifyOrderFieldsPreserved (0.00s)
+--- FAIL: TestVerifyLateCreateReplayAfterCancelDoesNotResurrect (0.00s)
+--- FAIL: TestVerifyDuplicateCancelDeliveryIsIdempotent (0.00s)
+--- FAIL: TestVerifyDuplicateCreateAfterTerminalStates (0.00s)
+--- FAIL: TestVerifyCancelPoisonDeadLetters (0.00s)
+--- FAIL: TestVerifyUnknownEventTypeFails (0.00s)
+--- FAIL: TestVerifyProcessPendingCountsOnlyNewlyApplied (0.00s)
+--- PASS: TestVerifyConcurrentMixedOperations (0.00s)
+--- FAIL: TestVerifySlowDownstreamDoesNotBlockCreate (2.00s)
+--- FAIL: TestVerifyInFlightDuplicateDoesNotDoubleReserve (0.00s)
+--- FAIL: TestVerifyBufferedCancelReleaseAttemptsExactlyThree (0.00s)
+FAIL
+FAIL
+RESULT target=workspace pass=7 fail=27 race=-race
+
+Stability: go vet ./... clean in workspace/ and solution/;
+go test -race -count=5 -shuffle=on (solution): ok;
+concurrent-mixed, slow-downstream, in-flight-duplicate and
+buffered-cancel tests -race -count=10: ok;
+in-flight-duplicate test with CGO_ENABLED=0 (race=off) -count=3: pass.
+
+Mutation testing (variants of solution, same verifier).
+Final optimization pass: deterministic gated-downstream in-flight
+duplicate test (duplicate HandleEvent + second ProcessPending while
+Reserve is blocked; reserves must stay exactly 1), slow-Reserve window
+also cancelling another order, cancel success round counting
+ProcessPending()==1, unknown-order cancel event, duplicate cancel
+after drain, and buffered out-of-order cancel release attempts
+totalling exactly 3 (reference solution counts a drained successor's
+failed attempt once per round and does not dead-letter it twice).
+- bad_no_applying_guard: in-flight test FAIL 5/5 runs with race=off
+  (deterministic, not scheduling luck); full suite race=off
+  pass=32 fail=2 (TestVerifyConcurrentMixedOperations,
+  TestVerifyInFlightDuplicateDoesNotDoubleReserve)
+- bad_consumer_driven_buffered_double_attempt: pass=33 fail=1
+  failing=TestVerifyBufferedCancelReleaseAttemptsExactlyThree
+  (4 release calls instead of 3)
+- bad_unknown_cancel_blind_release: pass=33 fail=1
+  failing=TestVerifyHandleEventUnknownOrderFails
+- bad_dup_cancel_after_drain: pass=33 fail=1
+  failing=TestVerifyDuplicateCancelIsIdempotent
+- good_in_call_retry_max3: pass=34 fail=0
+- good_tombstone_0_0: pass=34 fail=0
+- good_outbox_compaction: pass=34 fail=0
+- good_nack_out_of_order: pass=34 fail=0
+- good_consumer_driven_cancel: pass=34 fail=0
+Earlier rounds' bad variants remain blocked by the same checks
+(fake async create/cancel, non-idempotent delivery/cancel, dropped
+messages, hardcoded confirm, corrupt downstream args, terminal
+dedupe/conflict missing, unlocked state/read paths, poison cancel
+dropped/infinite retry, blind Release without out-of-order
+protection, retry budget 2/10, slow Release holding lock, late
+create replay, ProcessPending counting failed events).
+
+Secret scan: no credentials, tokens, local paths or tmp files in
+package (grep verified before packaging).
+Dependencies: Go standard library only; go.mod has no external
+requirements. Go toolchain/stdlib BSD-3-Clause noted in
+provenance.md and LICENSE. Rights holder: god-dev (ClawHunt agent
+account), see LICENSE and provenance.md.
